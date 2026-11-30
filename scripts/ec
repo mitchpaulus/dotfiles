@@ -1,7 +1,6 @@
 #!/usr/bin/env mshell
 
-# Bring up an fzf prompt for editing configuration files
+# Bring up an fzf prompt for editing canvases
 
-['fzf' "--delimiter" tab "--with-nth" "1"] $DOTFILES toPath `config_files.txt` / < * ! chomp tsplit :1:
-"~" $HOME findReplace "$DOTFILES" $DOTFILES findReplace path!
-[$EDITOR @path]!
+['fzf'] $DOTFILES toPath `canvases` / lsDir (basename stem str) map unlines < * ! chomp canvasFile!
+['mcanvas' $DOTFILES toPath `canvases` / $"{@canvasFile}.mc" toPath /]!
