@@ -32,10 +32,6 @@ def wt_cwd (--)
     $"\e]9;9;{pwd}\e\\" w
 end
 
-def buildings (-- new [str])
-    [ "XI2004" "Q12480" "82361" "ORK037" "L23120" "SB025" "33222" "J2301" "G3108" "CO0609" ]
-end
-
 def g (--)
   pwd ['fzf-tmsu']? (drop) (cd) iff
 end
@@ -44,10 +40,6 @@ def gm (--)
      $OneDriveCommercial toPath `meetingnotes` / path!
      @path isDir if @path cd else $"{@path} is not a directory." wle end
 end
-
-# def zip2list ([a] [b] -- [[a|b]])
-    # (val2! val1! [@val1 @val2]) zip
-# end
 
 def minPerDay (-- int) 1440 end
 
@@ -191,7 +183,7 @@ each. => [abbr expansion] { 'abbr': @abbr abbrWord, 'expansion': @expansion abbr
 {keys: [r';' r'j'], action: [(j) editRun] bindingOps} bindingAdd
 
 # lf on F1.
-{keys: [keyF1], action: [(lf) editRun] bindingOps} bindingAdd
+{ keys: [keyF1], action: [('.' mshFileManager) editRun editClearScreen] bindingOps } bindingAdd
 
 # Today's date (YYYY-MM-DD) at the cursor on Alt-D.
 def insertDate (EditState -- new Maybe[[EditOp]])
