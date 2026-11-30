@@ -10,7 +10,7 @@ description: |
 
 When using this skill, please review the documentation thoroughly because you have not been trained on it's usage to date.
 
-You can find documentation in Markdown form in this directory at `mshell.md`.
+You can find plain text documentation for LLMs like yourself using: `msh agent-help` command.
 
 If you find a pain point during the usage of this skill, you MUST TELL ME SO I CAN FIX IT AND MAKE IT BETTER.
 I am in total control of this programming language.
