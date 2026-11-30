@@ -79,6 +79,7 @@ CRAHs
 CRM
 CSS
 CSV
+CTME
 CTRL
 CUI
 CVRMSE
@@ -241,6 +242,7 @@ MERRA
 MERV
 METCO
 MMBTU
+MSP
 MSTP
 MWDC
 MZCAV
@@ -360,6 +362,7 @@ SSD
 SSL
 SSN
 SSN
+SSP
 SSPC
 SVG
 SWA
@@ -453,6 +456,7 @@ arrestors
 asbestosis
 asbestosis
 attenuators
+auditable
 awk
 bEQ
 backend
@@ -609,5 +613,3 @@ workflows
 worktree
 xlim
 ΔT
-auditable
-SSP
