@@ -63,3 +63,9 @@ So I'm going to prefer Microsoft.Data.Sqlite
 .tables
 .schema table name
 ```
+
+## backup
+
+```
+sqlite3 my_database.sq3 ".backup 'backup_file.sq3'"
+```
