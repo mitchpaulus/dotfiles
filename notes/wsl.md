@@ -163,3 +163,7 @@ In Admin PowerShell:
 wsl --shutdown
 Optimize-VHD -Path "C:\Users\mpaulus\AppData\Local\Packages\CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc\LocalState\ext4.vhdx" -Mode Full
 ```
+
+```
+ncdu --exclude '/mnt/c/*' --exclude  '/mnt/f/*'
+```

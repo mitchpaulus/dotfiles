@@ -1,4 +1,6 @@
-
+```
+npm install --global @salesforce/cli
+```
 
 Getting to setup page
 Gear Icon -> Setup

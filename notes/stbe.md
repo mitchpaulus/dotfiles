@@ -1,3 +1,8 @@
+# Actual paper format
+
+2-column, Times New Roman, 10 pt
+3.5" column
+7.31" overall width
 
 # Instructions for authors
 
