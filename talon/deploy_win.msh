@@ -1,0 +1,1 @@
+'*.talon' glob each. $APPDATA toPath `talon` / `user` / cp end

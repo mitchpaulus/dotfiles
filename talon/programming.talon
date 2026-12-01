@@ -1,0 +1,2 @@
+my squeal:
+    insert('MySQL')
