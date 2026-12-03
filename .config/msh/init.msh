@@ -150,6 +150,12 @@ end
 
 (promptGen) setPrompt
 
+def rightPromptGen (PromptInfo -- new [PromptItem])
+    drop ['timetrack' 'status'] * ? match 0 : trim, _ : drop 'No timetrack', end status! [@status promptText]
+end
+
+(rightPromptGen) setRightPrompt
+
 [
     ['s' 'git status -u']
     ['v' 'nvim']
