@@ -11,3 +11,5 @@ mu µ
 subscript2 ₂
 superscript_plus ⁺
 cubed ³
+omega ω
+OMEGA Ω
