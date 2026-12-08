@@ -1,3 +1,24 @@
+'nvim' $EDITOR!
+'1' $DOTNET_CLI_TELEMETRY_OPTOUT!
+'--reverse --margin 10% --border'  $FZF_DEFAULT_OPTS!
+'Monokai Extended' $BAT_THEME!
+
+['HOME' 'USERPROFILE'] eachWhile.
+    getEnv match
+        none: true,
+        just homePath:
+            [
+                @homePath toPath `repos` /
+                @homePath toPath `source` / `repos` /
+            ] (isDir) linearSearch match
+                just repoPath : @repoPath $REPOS!,
+                none :
+            end
+            false
+    end
+end
+
+
 def gd (--) $DOTFILES cd end
 
 def q (--) 0 exit end
@@ -306,3 +327,13 @@ end
 
 {keys: [r'T'], action: [((getTagsForFile) currentFileWrap) fmRunOps] fmOps, description: 'Get tags for file'} fmBindingAdd
 {keys: [r't'], action: ['Add tags: ' '' (addTagsForFile) fmPromptAsk fmPrompt] fmOps, description: 'Add tags for file'} fmBindingAdd
+
+
+# Set Fast Node Manager stuff
+'fnm' isCmd if
+    ['fnm' 'env' '--json'] * ! parseJson tryAs {str}? fnmEnvs!
+    @fnmEnvs keyValues each. => { 'k': key, 'v': value } @key @value setenv end
+    @fnmEnvs :FNM_MULTISHELL_PATH? toPath fnmBinPath!
+    runtime 'windows' != if @fnmBinPath `bin` / fnmBinPath! end
+    runtime match 'windows' : ';', _ : ':' end pathSep! $"{@fnmBinPath}{@pathSep}{$PATH}" $PATH!
+end
