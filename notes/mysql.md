@@ -116,6 +116,7 @@ sudo mysql
 CREATE DATABASE mydb;
 CREATE USER myuser@'localhost' IDENTIFIED BY 'password'
 GRANT ALL PRIVILEGES ON mydb.* TO myuser@'%';
+SELECT User, Host, plugin FROM mysql.user; # All user info
 ```
 
 # cnf locations on Windows

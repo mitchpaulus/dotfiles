@@ -12,3 +12,7 @@ user.my_action()
 ```
 
 Lines above the - are used to set criteria for activating the file.
+
+```
+enter that (press enter key)
+```

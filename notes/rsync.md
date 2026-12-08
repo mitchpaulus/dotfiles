@@ -12,4 +12,5 @@ rsync [OPTION]... SRC [SRC]... [USER@]HOST:DEST
 
 # Trailing slash on source is critical. Without it, copies the directory, not files within.
 rsync -avz foo:src/bar/ /data/tmp
+# -a v z archive, verbose, compress during transfer
 ```
