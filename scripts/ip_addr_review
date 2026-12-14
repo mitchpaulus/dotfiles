@@ -1,0 +1,93 @@
+#!/usr/bin/env mshell
+# Review broadcast address and locality for one or two IPv4 addresses.
+# Usage: ip_addr_review A_IP[/prefix] [B_IP[/prefix]]   (prefix defaults to 24)
+
+def usageDie (str -- never)
+    wle
+    "Usage: ip_addr_review A_IP[/prefix] [B_IP[/prefix]]" wle
+    1 exit
+end
+
+# '10.1.2.3/24' -> [10 1 2 3]
+def ipOctets (str -- [int])
+    arg!
+    @arg "/" split :0: "." split octetStrs!
+    @octetStrs len 4 != if $"Invalid IP address: {@arg}" usageDie end
+    @octetStrs (toInt -1 maybe) map octets!
+    @octets (o! @o 0 >= @o 255 <= and) all not if $"Invalid IP address: {@arg}" usageDie end
+    @octets
+end
+
+# '10.1.2.3/24' -> [255 255 255 0]
+def maskOctets (str -- new [int])
+    arg!
+    @arg "/" split parts!
+    @parts len 1 = if 24 else @parts :1: toInt -1 maybe end prefix!
+    @prefix 0 < @prefix 32 > or if $"Invalid prefix length: {@arg}" usageDie end
+    [0 1 2 3] (
+        8 * @prefix swap - bits!
+        @bits 0 < if 0 bits! end
+        @bits 8 > if 8 bits! end
+        [0 128 192 224 240 248 252 254 255] @bits nth
+    ) map
+end
+
+def dotted ([int] -- str)
+    (str) map "." join
+end
+
+# ip mask -> broadcast address
+def broadcastOf ([int] [int] -- str)
+    (255 swap - or) zip dotted
+end
+
+# ip mask -> ip & mask
+def maskedOf ([int] [int] -- str)
+    (and) zip dotted
+end
+
+def row (str str -- )
+    label!, value!
+    # No rightPad builtin, so build the trailing spaces with leftPad.
+    $"{@label}{'' ' ' 30 @label len - leftPad}{@value}" wl
+end
+
+# Prints the locality check from one device to another, leaves the result.
+# fromName toName fromIp toIp fromMask -> isLocal
+def localityCheck (str str [int] [int] [int] -- bool)
+    fromName!, toName!, fromIp!, toIp!, fromMask!
+    @fromIp @fromMask maskedOf fromNet!
+    @toIp @fromMask maskedOf toNet!
+    @fromNet @toNet = isLocal!
+    $"Device {@fromName} to {@toName} locality check" wl
+    $"({@fromName}_IP & {@fromName}_Mask)" @fromNet row
+    $"({@toName}_IP & {@fromName}_Mask)" @toNet row
+    $"{@fromName} sees {@toName} as local" @isLocal str row
+    @isLocal
+end
+
+args len argCount!
+@argCount 1 < @argCount 2 > or if "Expected one or two IP addresses." usageDie end
+
+args :0: ipOctets aIp!
+args :0: maskOctets aMask!
+
+@argCount 1 = if
+    "Broadcast address" @aIp @aMask broadcastOf row
+    "Local base" @aIp @aMask maskedOf row
+else
+    args :1: ipOctets bIp!
+    args :1: maskOctets bMask!
+    @aIp @aMask broadcastOf aBroadcast!
+    @bIp @bMask broadcastOf bBroadcast!
+
+    "Broadcast A" @aBroadcast row
+    "Broadcast B" @bBroadcast row
+    "Broadcast equals" @aBroadcast @bBroadcast = str row
+    "" wl
+    "A" "B" @aIp @bIp @aMask localityCheck aToB!
+    "" wl
+    "B" "A" @bIp @aIp @bMask localityCheck bToA!
+    "" wl
+    "Mutually local" @aToB @bToA and str row
+end
