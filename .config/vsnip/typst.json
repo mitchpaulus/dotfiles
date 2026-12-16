@@ -1,0 +1,14 @@
+{
+    "table with caption": {
+        "prefix": ["tc"],
+        "body": [
+            "#figure(",
+            "  caption: $1,",
+            "  table(",
+            "    $0",
+            "  )",
+            ")"
+        ]
+    }
+
+}
