@@ -1,0 +1,8 @@
+#!/usr/bin/env mshell
+stdoutIsTerminal if
+    "Need redirect for output file" wle
+else* args len 0 = *if
+    "Need files?" wle
+else
+    ['magick' args '-append']!
+end
