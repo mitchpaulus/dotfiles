@@ -1,0 +1,2 @@
+#!/usr/bin/env mshell
+[$EDITOR $REPOS toPath `cmmc` / `docs` / `system-security-plan.typ` /]!
