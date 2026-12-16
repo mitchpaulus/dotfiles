@@ -6,7 +6,26 @@ import sys
 import os
 import pathlib
 
-def merge_pdfs_with_bookmarks(pdf_entries: list[tuple[str, str | None]], output_path, filename_bookmark_mode, title=None):
+def remove_negative_page_bookmarks(toc, pdf_file_name):
+    """Remove bookmarks with a page < 1 (PyMuPDF uses -1 for bookmarks with no
+    destination in the document). Children of a removed bookmark are promoted a
+    level so the hierarchy stays valid for set_toc."""
+    result = []
+    removed_levels = []  # Levels of removed bookmarks whose children are still being processed
+    for bkmk in toc:
+        level = bkmk[0]
+        # Close out removed ancestors that this bookmark is not a descendant of
+        while removed_levels and level <= removed_levels[-1]:
+            removed_levels.pop()
+        if bkmk[2] < 1:
+            print(f"Removing bookmark '{bkmk[1]}' (page {bkmk[2]}) from '{pdf_file_name}'", file=sys.stderr)
+            removed_levels.append(level)
+            continue
+        bkmk[0] = level - len(removed_levels)
+        result.append(bkmk)
+    return result
+
+def merge_pdfs_with_bookmarks(pdf_entries: list[tuple[str, str | None]], output_path, filename_bookmark_mode, title=None, remove_negative_pages=False):
     """pdf_entries is a list of (file path, optional first level bookmark) tuples."""
     merged_document = pymupdf.open()  # Create a new empty PDF document
 
@@ -30,6 +49,17 @@ def merge_pdfs_with_bookmarks(pdf_entries: list[tuple[str, str | None]], output_
                     # Retrieve the current document's bookmarks (if any)
                     current_bookmarks = doc.get_toc(simple=True)
                     # [level, title, 1-based page, {optional dict}]
+
+                    if remove_negative_pages:
+                        current_bookmarks = remove_negative_page_bookmarks(current_bookmarks, pdf_file_name)
+                    else:
+                        # Check before the page offset is applied, otherwise a -1 page in a later file
+                        # would silently turn into a valid looking page in the merged document
+                        bad_bkmks = [bkmk for bkmk in current_bookmarks if bkmk[2] < 1]
+                        if len(bad_bkmks) > 0:
+                            print(f"Error: Found bookmarks with page < 1 in '{pdf_file_name}': {bad_bkmks}", file=sys.stderr)
+                            print("Use --remove-negative-page-bookmarks to remove them", file=sys.stderr)
+                            sys.exit(1)
 
                     if first_level_bookmark is not None:
                         # Move the level for each bookmark down one
@@ -83,7 +113,7 @@ def merge_pdfs_with_bookmarks(pdf_entries: list[tuple[str, str | None]], output_
     merged_document.close()
 
 
-help_message = """Usage: pdfmerge.py [--filename] [--title <title>] [--from-file <file>] <output file> [input files...]
+help_message = """Usage: pdfmerge.py [--filename] [--title <title>] [--from-file <file>] [--remove-negative-page-bookmarks] <output file> [input files...]
 
 This script uses PyMuPDF to merge PDFs.
 
@@ -98,6 +128,9 @@ Options:
                       optional second column is a first level bookmark for that file.
                       Use '-' as the file to read the list from stdin (only once).
                       Can be given multiple times. Entries are added after command line inputs.
+  --remove-negative-page-bookmarks
+                      Remove existing bookmarks that have a page < 1 (no destination in the
+                      document) instead of erroring. Their children are promoted a level.
 
 First level bookmark precedence for each file: specific bookmark, then --filename,
 otherwise the file's existing bookmarks are kept at the top level.
@@ -151,6 +184,7 @@ if __name__ == "__main__":
     filename_bookmark_mode = False
     title = None
     input_file_lists = []
+    remove_negative_pages = False
 
     while index < len(sys.argv):
         if sys.argv[index] == "-h" or sys.argv[index] == "--help":
@@ -158,6 +192,9 @@ if __name__ == "__main__":
             sys.exit(1)
         elif sys.argv[index] == "--filename":
             filename_bookmark_mode = True
+            index += 1
+        elif sys.argv[index] == "--remove-negative-page-bookmarks":
+            remove_negative_pages = True
             index += 1
         elif sys.argv[index] == "--title":
             if index + 1 >= len(sys.argv):
@@ -196,4 +233,4 @@ if __name__ == "__main__":
         sys.exit(1)
 
     # Merge the PDFs
-    merge_pdfs_with_bookmarks(input_entries, output_file, filename_bookmark_mode, title)
+    merge_pdfs_with_bookmarks(input_entries, output_file, filename_bookmark_mode, title, remove_negative_pages)
