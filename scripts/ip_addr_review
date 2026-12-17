@@ -24,12 +24,8 @@ def maskOctets (str -- new [int])
     @arg "/" split parts!
     @parts len 1 = if 24 else @parts :1: toInt -1 maybe end prefix!
     @prefix 0 < @prefix 32 > or if $"Invalid prefix length: {@arg}" usageDie end
-    [0 1 2 3] (
-        8 * @prefix swap - bits!
-        @bits 0 < if 0 bits! end
-        @bits 8 > if 8 bits! end
-        [0 128 192 224 240 248 252 254 255] @bits nth
-    ) map
+    0xFFFFFFFF 32 @prefix - shl mask!
+    [24 16 8 0] (@mask swap shr 0xFF and) map
 end
 
 def dotted ([int] -- str)
@@ -48,8 +44,7 @@ end
 
 def row (str str -- )
     label!, value!
-    # No rightPad builtin, so build the trailing spaces with leftPad.
-    $"{@label}{'' ' ' 30 @label len - leftPad}{@value}" wl
+    $"{@label ' ' 30 rightPad}{@value}" wl
 end
 
 # Prints the locality check from one device to another, leaves the result.

@@ -1,0 +1,13 @@
+#!/usr/bin/env mshell
+# Generate a password with upper/lower letters, a number, and a symbol from @#$%^&.
+# Usage: mpwgen [length]   (default 14)
+args match
+    []       : "14",
+    [n ..._] : @n,
+end n!
+
+# -y draws from all ASCII punctuation, so -r removes everything except @#$%^&.
+# pwgen guarantees an upper, a number, and a symbol but not a lower,
+# so generate a handful and take the first that has one.
+['pwgen' '-s' '-c' '-n' '-y' '-r' "!\"'()*+,-./:;<=>?[\\]_`{|}~" @n '20']*!
+lines ("[a-z]" reMatch) filter :0: wl

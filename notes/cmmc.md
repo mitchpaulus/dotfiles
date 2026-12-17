@@ -45,3 +45,32 @@ CFR 32 A/I/G/Part 170 - CMMC Program
 https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170#170.15
 
 [Level 1 requirements](https://www.ecfr.gov/current/title-32/part-170#p-170.14(c)(2))
+
+## DOD Training Notes
+
+CUI - started in 2010
+September 14, 2016 - CUI program definition from ISOO
+
+DFARS 252.204-7008 and 252.204.7012
+
+"Unclassified information can only be characterized as CUI if there is a law, regulation,
+or government-wide policy prescribing safeguarding or dissemination control."
+
+NDA is optional, but recommended.
+
+ISOO CUI registry is the government-wide online repository for federal level guidance regarding CUI policy and practice.
+
+- Marking requirements
+
+  - CUI basic
+  - CUI specified (controls are spelled out and defined)
+
+- CUI marking
+  - CUI on top header and bottom footer
+  - Can also have portion marking
+
+- There is CUI cover page template that is encouraged
+
+- Email with CUI needs marking at top and bottom. Needs CUI designation indicator.
+
+DODI 5200.48
