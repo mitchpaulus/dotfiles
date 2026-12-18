@@ -11,4 +11,4 @@ end
 tsplit => [num name status projectId]
 $"https://facilitygrid.net/main/project/{@projectId}/overview" url!
 $"Facility Grid - {@num} {@name}" linkText!
-['WinCopyLink' @url @linkText];
+['WinCopyLink.exe' @url @linkText];
