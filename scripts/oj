@@ -4,8 +4,11 @@
 # cc_archive jobsdrives
 tempDir `jobsfiles.tsv` / f!
 ['uv' 'run' '--with' 'requests' $REPOS toPath `ms-graph` / `cc_archive.py` / 'jobsdrives'] @f > cmd!
+
+args ('-f' =) any force!
+
 @f modTime match
-    ok dt : now @dt - 2.0 > if $"Old {@f str}.." wle @cmd ! end,
+    ok dt : now @dt - 2.0 > or. @force end if $"Old {@f str}.." wle @cmd ! end,
     err e : @e wle @cmd !
 end
 
