@@ -335,9 +335,13 @@ end
 
 # Set Fast Node Manager stuff
 'fnm' isCmd if
-    ['fnm' 'env' '--json'] * ! parseJson tryAs {str}? fnmEnvs!
-    @fnmEnvs keyValues each. => { 'k': key, 'v': value } @key @value setenv end
-    @fnmEnvs :FNM_MULTISHELL_PATH? toPath fnmBinPath!
-    runtime 'windows' != if @fnmBinPath `bin` / fnmBinPath! end
-    runtime match 'windows' : ';', _ : ':' end pathSep! $"{@fnmBinPath}{@pathSep}{$PATH}" $PATH!
+    ['fnm' 'env' '--json'] * ? if
+        parseJson tryAs {str}? fnmEnvs!
+        @fnmEnvs keyValues each. => { 'k': key, 'v': value } @key @value setenv end
+        @fnmEnvs :FNM_MULTISHELL_PATH? toPath fnmBinPath!
+        runtime 'windows' != if @fnmBinPath `bin` / fnmBinPath! end
+        runtime match 'windows' : ';', _ : ':' end pathSep! $"{@fnmBinPath}{@pathSep}{$PATH}" $PATH!
+    else
+        drop
+    end
 end
